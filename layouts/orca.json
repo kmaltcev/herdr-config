@@ -25,7 +25,7 @@
               "id": "sidebar-nav",
               "type": "block",
               "size": {
-                "px": 72
+                "px": 136
               },
               "content": {
                 "mod": "sidebar-nav"

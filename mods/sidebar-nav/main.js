@@ -6,12 +6,14 @@ import { theme, run, spaces, focused } from "herdr";
 
 const LINKS = [
   ["issues", "GitHub", "mods/sidebar-nav/issues.svg"],
+  ["jira", "Jira", "mods/sidebar-nav/jira.svg"],
+  ["kubernetes", "Kubernetes", "mods/sidebar-nav/kubernetes.svg"],
   ["better-config", "Mod settings", "mods/sidebar-nav/settings.svg"],
 ];
 
-// GitHub opens as a tab in the focused space (reusing its GitHub tab); other mods stay popups.
+// GitHub and Jira open as tabs in the focused space (reusing an existing one); other mods stay popups.
 function open(mod, label) {
-  if (mod !== "issues") return run("mod.open", { name: mod });
+  if (mod !== "issues" && mod !== "jira") return run("mod.open", { name: mod });
   const space = spaces().find((s) => s.id === focused()?.space);
   const tab = space?.tabs.find((c) => c.named && c.name === label);
   if (tab) run("tab.select", { id: tab.id });
