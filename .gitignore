@@ -1,0 +1,11 @@
+herdr-app.sock
+data/
+shared.json
+seen.json
+window.json
+view.json
+update-notes.json
+update-notes-media/
+layouts/.state/
+*.bak
+.DS_Store
