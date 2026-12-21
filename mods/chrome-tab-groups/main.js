@@ -313,7 +313,8 @@ function workdirOf(space, byTab) {
 function paneLabel(p) {
   const prog = p.program || {};
   if (!p.terminal) return p.title || p.mod || "mod";
-  if (prog.agent || prog.shell) return prog.name || p.title || "terminal";
+  if (prog.agent) return p.title || prog.name || "terminal";
+  if (prog.shell) return prog.name || p.title || "terminal";
   return p.title || prog.name || "terminal";
 }
 
@@ -1047,7 +1048,7 @@ export default class ChromeTabGroups extends View {
     let row = h_flex()
       .id("sp-" + space.id)
       .h(child ? 28 : 30)
-      .pl(child ? 4 : 6)
+      .pl(child ? 12 : 6)
       .pr(2)
       .gap(7)
       .items_center()
@@ -1072,7 +1073,7 @@ export default class ChromeTabGroups extends View {
 
     if (child) {
       row = row
-        .child(div().flex_none().w(16).text_size(12).text_color(t.dim).child(ctx.connector))
+        .child(div().flex_none().w(10).text_size(12).text_color(t.dim).child(ctx.connector))
         .child(svg(ICON("branch")).size(12).flex_none().text_color(t.dim));
     }
     return row
@@ -1114,7 +1115,7 @@ export default class ChromeTabGroups extends View {
       firstRow: false,
     };
     return tabs.map((tab, i) => {
-      const glyph = i === tabs.length - 1 ? "└" : "├";
+      const glyph = i === tabs.length - 1 && !ctx.hasKids ? "└" : "├";
       const ps = byTab.get(tab.id) || [];
       const connector = div().flex_none().w(10).text_size(12).text_color(t.dim).child(glyph);
       if (ps.length >= 2) {
@@ -1165,7 +1166,7 @@ export default class ChromeTabGroups extends View {
               .flex_1()
               .min_w(0)
               .truncate()
-              .child(p ? paneLabel(p) : tab.name),
+              .child(p && !(p.mod === "files-open-with" && tab.name) ? paneLabel(p) : tab.name),
             this.statusMark(p ? p.status : tab.status),
           ]),
         );
@@ -1233,14 +1234,14 @@ export default class ChromeTabGroups extends View {
     const t = this.target;
     const kids = children || [];
     const parts = [this.spaceRow(space, ctx)];
-    if (!this.shut.has(space.id)) parts.push(...this.tabRows(space, ctx, byTab));
+    if (!this.shut.has(space.id)) parts.push(...this.tabRows(space, { ...ctx, hasKids: kids.length > 0 }, byTab));
     kids.forEach((c, i) => {
       parts.push(
         this.spaceTree(
           c,
           {
             ...ctx,
-            connector: i === kids.length - 1 ? "└─" : "├─",
+            connector: i === kids.length - 1 ? "└" : "├",
             tree: [c.id],
             firstRow: false,
           },

@@ -8,11 +8,16 @@ import { syntaxColors, languageFor } from "./syntax.js";
 import { available, menuHeight, trashArgv } from "./items.js";
 import ICONS from "./icons.js";
 
+const lastTerminal = new Map();
 function location() {
   const space = spaces().find(s => s.active), f = focused();
   const pane = f?.pane ? panes().find(p => p.pane === f.pane) : null;
+  // A viewer tab has no folder of its own: keep the one of the last terminal in this space.
+  if (pane && !pane.terminal && lastTerminal.has(space?.id)) return lastTerminal.get(space.id);
   const on = f?.pane === null ? (f.terminal?.includes("/") ? f.terminal.split("/")[0] : null) : space?.machine ?? null;
-  return { cwd: pane?.cwd || f?.cwd || space?.folder, on, space: space?.id };
+  const loc = { cwd: pane?.cwd || f?.cwd || space?.folder, on, space: space?.id };
+  if (pane?.terminal) lastTerminal.set(space?.id, loc);
+  return loc;
 }
 const key = () => JSON.stringify(location());
 const PER_FOLDER = 500, TOTAL = 5000;
