@@ -2,7 +2,7 @@
 // that opens the clicked file or folder in your own apps. See menu.js and items.js.
 import { div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Editor, EditorState } from "gpui-base";
-import { spaces, panes, focused, exec, notify, readTextFile, watchFolder, theme, settings, window, openOverlay } from "herdr";
+import { spaces, panes, focused, exec, notify, readTextFile, watchFolder, theme, settings, window, openOverlay, shared, setShared } from "herdr";
 import { openFile } from "./tabs.js";
 import { syntaxColors, languageFor } from "./syntax.js";
 import { available, menuHeight, trashArgv } from "./items.js";
@@ -55,6 +55,7 @@ async function directory(path, on) {
 export default class Panel {
   init(_props, cx) {
     this.saved = new Map();
+    this.hideDots = Boolean(shared("files.hideDots"));
     this.handle = cx.focus_handle();
     this.entries = new Map(); this.folders = new Set(); this.pending = new Set(); this.marks = {}; this.ignored = new Set();
     this.refresh(cx);
@@ -207,6 +208,7 @@ export default class Panel {
     if (out.length >= TOTAL || depth > 40) return out;
     for (const entry of this.entries.get(prefix) ?? []) {
       if (out.length >= TOTAL) break;
+      if (this.hideDots && entry.name.startsWith(".")) continue;
       const path = prefix ? `${prefix}/${entry.name}` : entry.name, open = this.folders.has(path), mark = this.marks[`${this.root}/${path}`];
       out.push(h_flex().id(`file-${path}`).h(28).flex_none().pl(8 + depth * 18).pr(8).gap(7).items_center().rounded(7).cursor_pointer().hover(s => s.bg(t.hover))
         .when(this.isIgnored(path), el => el.opacity(0.5))
@@ -231,6 +233,9 @@ export default class Panel {
       .child(h_flex().h(42).flex_none().px(14).gap(8).items_center().border_b(1).border_color(t.border)
         .when(Boolean(this.file), el => el.child(div().id("files-back").w(20).cursor_pointer().text_color(t.muted).on_click((_e, cx) => { this.show(null); cx.notify(); }).child("←")))
         .child(div().font_semibold().child("Files"))
+        .when(!this.file, el => el.child(div().id("files-dots").h(24).px(8).flex().items_center().rounded(6).border_1().border_color(t.border).cursor_pointer().text_size(11).tooltip(this.hideDots ? "Show hidden files" : "Hide files starting with .")
+          .text_color(this.hideDots ? t.foreground : t.muted).when(this.hideDots, el => el.bg(t.selected)).hover(s => s.text_color(t.foreground))
+          .on_click((_e, cx) => { this.hideDots = !this.hideDots; setShared("files.hideDots", this.hideDots); cx.notify(); }).child(this.hideDots ? "Show .*" : "Hide .*")))
         .child(div().id("files-current").flex_1().min_w(0).truncate().text_right().text_size(12).text_color(this.armed ? t.blocked : t.dim)
           .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); if (this.root) this.menu(this.file ? `${this.root}/${this.file}` : this.root, !this.file, cx); })
           .child(this.armed ? `Press Delete again to trash ${this.armed.split("/").pop()}` : this.file ?? this.root?.split(/[\\/]/).pop() ?? "")))
