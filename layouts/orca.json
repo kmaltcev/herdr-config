@@ -43,7 +43,7 @@
                       "id": "spaces",
                       "type": "block",
                       "content": {
-                        "mod": "better-sidebar"
+                        "mod": "chrome-tab-groups"
                       },
                       "size": {
                         "weight": 1
