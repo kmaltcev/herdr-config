@@ -38,6 +38,9 @@ const ICON = (name) => `mods/chrome-tab-groups/icons/${name}.svg`;
 
 const KEY_GROUPS = "chrome-tab-groups.groups";
 const KEY_COLORS = "space.colors";
+// Space icons, kept apart from names so unnamed spaces still follow their folder.
+const KEY_ICONS = "space.icons";
+const iconOf = (id) => ((shared(KEY_ICONS) && typeof shared(KEY_ICONS) === "object" && shared(KEY_ICONS)) || {})[id] || null;
 const LS_SHUT = "spaces.shut";
 const LS_MACHINES = "machines.folded";
 
@@ -578,6 +581,14 @@ export default class ChromeTabGroups extends View {
     }
     if (changed) setShared(KEY_COLORS, colors);
 
+    // 1b. Icons of spaces that are gone.
+    const icons = { ...((shared(KEY_ICONS) && typeof shared(KEY_ICONS) === "object" && shared(KEY_ICONS)) || {}) };
+    const goneIcons = Object.keys(icons).filter(isGone);
+    if (goneIcons.length) {
+      for (const id of goneIcons) delete icons[id];
+      setShared(KEY_ICONS, icons);
+    }
+
     // 2. Forget closed tab trees of spaces that are gone.
     let pruned = false;
     for (const id of [...this.shut]) {
@@ -1004,8 +1015,9 @@ export default class ChromeTabGroups extends View {
   spaceMark(space, rail) {
     const t = theme();
     const fill = markFill(t, (shared(KEY_COLORS) || {})[space.id]);
-    if (lettersOn()) return letterMark(space.name, fill, 18, 10.5);
-    const emoji = leadingEmoji(space.name);
+    const icon = iconOf(space.id);
+    if (lettersOn()) return letterMark(icon || space.name, fill, 18, 10.5);
+    const emoji = icon || leadingEmoji(space.name);
     if (rail) {
       return emoji
         ? div().text_size(14).child(emoji)
@@ -1040,9 +1052,10 @@ export default class ChromeTabGroups extends View {
     };
     const branch = g.branch || space.branch || "";
     const repo = g.repo || "";
-    const showRepo = repo && !space.name.toLowerCase().includes(repo.toLowerCase());
+    // A worktree row sits under its repo's row, which already names the repo.
+    const showRepo = repo && !child && !space.name.toLowerCase().includes(repo.toLowerCase());
     const meta = compact([
-      showRepo ? div().flex_none().child(repo) : null,
+      showRepo ? div().min_w(0).truncate().child(repo) : null,
       showRepo && branch ? div().flex_none().child("·") : null,
       branch ? div().min_w(0).truncate().child(branch) : null,
       g.ahead ? div().flex_none().text_color(t.ansi2).child("↑" + g.ahead) : null,
@@ -1682,8 +1695,13 @@ export default class ChromeTabGroups extends View {
     const t = theme();
     const bare = (p.name || "").slice(leadingEmoji(p.name)?.length || 0).trimStart();
     const setIcon = (icon) => () => {
+      const icons = { ...((shared(KEY_ICONS) && typeof shared(KEY_ICONS) === "object" && shared(KEY_ICONS)) || {}) };
+      if (icon) icons[p.space] = icon;
+      else delete icons[p.space];
+      setShared(KEY_ICONS, icons);
+      // An icon typed into the name itself goes too ("" lets Herdr name the space again).
+      if (!icon && leadingEmoji(p.name)) run("space.rename", { id: p.space, name: bare });
       this.closeSelf();
-      run("space.rename", { id: p.space, name: icon ? icon + " " + bare : bare });
     };
     const cell = (id, label, action, tip) =>
       div().id(id).size(ICON_CELL).flex_none().flex().items_center().justify_center().rounded(6).cursor_pointer().text_size(14)

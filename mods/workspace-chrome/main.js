@@ -25,14 +25,13 @@ function syncResizable() {
   run("layout.set", { layout: tree });
 }
 
-// To the rail (on macOS wide enough for the traffic lights), or back to the width it had.
+// To the 44px rail, or back to the width it had.
 function toggleSidebar() {
   const width = find(layout(), "sidebar")?.size?.px;
   if (!narrow()) setShared("sidebar.width", width);
   // Mods edited before the rail went by width still read the flag.
   setShared("sidebar.collapsed", !narrow());
   run("layout.resize", { id: "sidebar", px: narrow() ? (shared("sidebar.width") ?? 268) : 44 });
-  syncResizable();
 }
 
 export default class WorkspaceChrome extends View {
@@ -65,6 +64,7 @@ export default class WorkspaceChrome extends View {
       .when(!collapsed, el => el.child(this.button("search", svg("mods/workspace-chrome/search.svg").size(15), () => run("mod.open", { name: "picker" }))))
       // Shrinks the sidebar to an icon rail and back; the tab bar button hides it entirely.
       // On the macOS rail the traffic lights fill the row; the tab bar button widens it.
-      .when(!(collapsed && window()?.platform === "macos"), el => el.child(this.button("sidebar-toggle", svg("mods/workspace-chrome/sidebar.svg").size(15), toggleSidebar)));
+      .when(!(collapsed && window()?.platform === "macos"), el => el.child(this.button("sidebar-toggle", svg(`mods/workspace-chrome/${collapsed ? "sidebar" : "sidebar-collapse"}.svg`).size(15), toggleSidebar)
+        .tooltip(collapsed ? "Expand sidebar" : "Collapse to icons")));
   }
 }

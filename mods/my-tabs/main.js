@@ -47,16 +47,8 @@ function closePane(id, cx, ask = false) {
   closeTab(p.tab, cx, ask);
 }
 
-// Collapsing hides the whole sidebar; this button lives in the tab bar so it stays visible.
-// Herdr's brand button shrinks it to a rail instead (on macOS it then hides itself), so a
-// rail is turned into a hide at the width it had (the brand button saves it in sidebar.width).
-function railToHidden(sidebar) {
-  if (!sidebar || sidebar.hidden || (sidebar.size?.px ?? Infinity) >= 160) return;
-  const width = shared("sidebar.width");
-  run("layout.resize", { id: "sidebar", px: width >= 160 ? width : 268 });
-  run("layout.hide", { id: "sidebar" });
-}
-
+// Hides or shows the whole sidebar; it lives in the tab bar so it stays visible.
+// On a rail (Herdr's brand button shrinks it) it widens it back instead.
 export default class Tabs extends View {
   init(_props, cx) {
     this.pressed = null;
@@ -151,7 +143,7 @@ export default class Tabs extends View {
       .on_mouse_up("left", () => { this.pressed = null; })
       .on_scroll_wheel(e => { if (Math.abs(e.delta.y) >= 1) run(e.delta.y > 0 ? "tab.prev" : "tab.next"); })
       .when(Boolean(sidebar), el => el.child(button("sidebar-toggle", svg("mods/workspace-chrome/sidebar.svg").size(15), () => ((sidebar.size?.px ?? Infinity) < 160 && !sidebar.hidden ? run("layout.resize", { id: "sidebar", px: shared("sidebar.width") >= 160 ? shared("sidebar.width") : 268 }) : run("layout.toggle", { id: "sidebar" })))
-        .tooltip(sidebar.hidden ? "Show sidebar" : "Hide sidebar")))
+        .tooltip(sidebar.hidden ? "Show sidebar" : (sidebar.size?.px ?? Infinity) < 160 ? "Expand sidebar" : "Hide sidebar")))
       .child(h_flex().id("tab-scroll").flex_1().min_w(0).h_full().items_center().gap(3).overflow_x_scrollbar().children(shown.map(item)))
       .child(button("tab-new", "+", () => openOverlay({ mod: "my-new-menu", kind: "popup", width: 250, height: 605 })))
       .when(enabled.includes("files"), el => el.child(panelButton("files", "Files", "mods/files/file.svg")))
