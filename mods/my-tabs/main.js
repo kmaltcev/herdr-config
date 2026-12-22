@@ -49,6 +49,24 @@ function closePane(id, cx, ask = false) {
 
 // Hides or shows the whole sidebar; it lives in the tab bar so it stays visible.
 // On a rail (Herdr's brand button shrinks it) it widens it back instead.
+// The top bar moves the window, which would swallow the sidebar's resize edge there:
+// a thin strip on the edge stops that press and resizes the sidebar itself.
+function edgeStrip(view, id, side) {
+  const sb = find(layout(), "sidebar");
+  const px = sb?.size?.px;
+  if (!sb || sb.hidden || !(px > 44)) return null;
+  return div().id(id).absolute().top(0).h_full().w(5).cursor_col_resize()
+    .when(side === "right", el => el.right(0)).when(side === "left", el => el.left(0))
+    .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); view.edge = { w: px, x: e.position.x }; });
+}
+function edgeMove(view, e) {
+  if (!view.edge) return;
+  if (e.pressed_button !== "left") { view.edge = null; return; }
+  const sb = find(layout(), "sidebar");
+  const px = Math.round(Math.max(sb?.min ?? 44, Math.min(sb?.max ?? 480, view.edge.w + (e.position.x - view.edge.x) / (settings().zoom ?? 1))));
+  if (px !== sb?.size?.px) run("layout.resize", { id: "sidebar", px });
+}
+
 export default class Tabs extends View {
   init(_props, cx) {
     this.pressed = null;
@@ -139,8 +157,10 @@ export default class Tabs extends View {
           else { run("layout.select", { stack: "panel-body", child: id }); run("layout.show", { id: "panel" }); }
         }).child(svg(icon).size(14)).child(label);
     };
-    return h_flex().size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
+    return h_flex().relative().size_full().min_w(0).px(10).pl(lightsPadding).gap(3).items_center().bg(t.chrome).border_b(1).border_color(t.border)
       .on_mouse_up("left", () => { this.pressed = null; })
+      .on_window_mouse_move((e) => edgeMove(this, e))
+      .on_window_mouse_up("left", () => { this.edge = null; })
       .on_scroll_wheel(e => { if (Math.abs(e.delta.y) >= 1) run(e.delta.y > 0 ? "tab.prev" : "tab.next"); })
       .when(Boolean(sidebar), el => el.child(button("sidebar-toggle", svg("mods/workspace-chrome/sidebar.svg").size(15), () => ((sidebar.size?.px ?? Infinity) < 160 && !sidebar.hidden ? run("layout.resize", { id: "sidebar", px: shared("sidebar.width") >= 160 ? shared("sidebar.width") : 268 }) : run("layout.toggle", { id: "sidebar" })))
         .tooltip(sidebar.hidden ? "Show sidebar" : (sidebar.size?.px ?? Infinity) < 160 ? "Expand sidebar" : "Hide sidebar")))
@@ -154,6 +174,7 @@ export default class Tabs extends View {
         .child(svg("mods/excalidraw/icons/freedraw.svg").size(14)).child("Excalidraw"))
       .when(w?.buttons, el => el.child(button("minimize", w.platform === "windows" ? svg("mods/my-tabs/win-min.svg").size(16) : "−", () => run("window.minimize")))
         .child(button("maximize", w.platform === "windows" ? svg(`mods/my-tabs/${w.maximized ? "win-restore" : "win-max"}.svg`).size(16) : "□", () => run("window.maximize")))
-        .child(button("close-window", w.platform === "windows" ? svg("mods/my-tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))));
+        .child(button("close-window", w.platform === "windows" ? svg("mods/my-tabs/win-close.svg").size(16) : svg("mods/pane/close.svg").size(13), () => run("window.close"))))
+      .children([edgeStrip(this, "sidebar-edge", "left")].filter(Boolean));
   }
 }

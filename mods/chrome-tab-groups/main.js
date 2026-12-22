@@ -1706,11 +1706,12 @@ export default class ChromeTabGroups extends View {
     const cell = (id, label, action, tip) =>
       div().id(id).size(ICON_CELL).flex_none().flex().items_center().justify_center().rounded(6).cursor_pointer().text_size(14)
         .text_color(t.muted).hover((s) => s.bg(t.hover)).tooltip(tip).on_click(action).child(label);
-    items.push(this.menuSep());
+    const iconItems = [];
     for (let i = 0; i < SPACE_ICONS.length; i += ICONS_PER_ROW) {
-      items.push(h_flex().h(ICON_CELL).flex_none().children(SPACE_ICONS.slice(i, i + ICONS_PER_ROW).map((e, j) => cell("ic-" + (i + j), e, setIcon(e), "Set icon"))));
+      iconItems.push(h_flex().h(ICON_CELL).flex_none().children(SPACE_ICONS.slice(i, i + ICONS_PER_ROW).map((e, j) => cell("ic-" + (i + j), e, setIcon(e), "Set icon"))));
     }
-    items.push(h_flex().h(ICON_CELL).flex_none().child(cell("ic-none", "∅", setIcon(""), "Remove icon")));
+    iconItems.push(h_flex().h(ICON_CELL).flex_none().child(cell("ic-none", "∅", setIcon(""), "Remove icon")));
+    items.unshift(...iconItems, this.menuSep());
     const worktree = (action) => () => {
       this.closeSelf();
       const size = action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 };
