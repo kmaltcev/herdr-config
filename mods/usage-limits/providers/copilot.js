@@ -19,7 +19,7 @@ export function parse(text, now) {
 export default {
   id: "copilot",
   name: "Copilot",
-  icon: "icons/copilot.svg",
+  icon: "mods/usage-limits/icons/copilot.svg",
   helper: "helpers/copilot-usage.sh",
   parse,
 };
