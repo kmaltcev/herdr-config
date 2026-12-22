@@ -41,7 +41,7 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
 - **Status bar** (28px): usage limits for Claude Code, Codex and GitHub Copilot (`usage-limits`,
   left, showing what remains), commands (`my-status`), the resource meter (`resources`, 150px), the
   live-ports count (`live-ports`, 64px) and the machine (`my-status`, 120px).
-- Two 0px blocks run `desktop-notifications` and `hibernate`.
+- Three 0px blocks run `desktop-notifications`, `hibernate` and `aws-sso`.
 
 ## How it behaves
 
@@ -81,6 +81,11 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
   (reusing that context's tab).
 - **+ menu** (`my-new-menu`): new tabs and agents, plus Open in IntelliJ IDEA / PyCharm (`open-ide`)
   and VS Code (`open-vscode`).
+- **AWS SSO** (`aws-sso`): Sunday to Thursday from 10:00, the first time the Herdr window is
+  active and visible, once a day, it runs `aws sts get-caller-identity --profile feeds-dyaws`;
+  if the session has expired it runs `aws sso login` (the browser opens to approve) and toasts the
+  result, with a retry-in-a-tab action on failure. Palette: "AWS SSO login" runs it now. Profile,
+  start time, days and on/off are in Mod settings. The day it last ran is in `data/aws-sso/state.json`.
 - **Hibernate, resources, live ports, Create worktree, Project settings, t3 actions**: as in
   upstream Orca. Sleep or wake a space from the resource meter; after a restart, lost agents are
   offered for resuming.
@@ -113,7 +118,7 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
   `project-settings`, `files-open-with` with `file-icons`, `t3-actions`, `sidebar-nav`,
   `usage-limits`, `live-ports`, `desktop-notifications`, `hibernate`, `resources`, `new-project`,
   `open-vscode`, `excalidraw`. Most of these are modified here.
-- Added here: `jira`, `kubernetes`, `open-ide`, and Copilot in `usage-limits`
+- Added here: `jira`, `kubernetes`, `aws-sso`, `open-ide`, and Copilot in `usage-limits`
   (`providers/copilot.js`). munza's `better-changes` and `better-config` are bundled.
 - Shared state:
   - `sidebar.width`
@@ -143,6 +148,9 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
   sidebar px` for the lights.
 - The Jira mod links to `https://dynamicyield.atlassian.net` until `twg`'s first results give it
   the site they came from.
+- `aws-sso` runs `aws` through `$SHELL -ilc`: Herdr's `exec` doesn't load `~/.zshrc`, where the
+  corporate CA bundle (`AWS_CA_BUNDLE`) is set, and without it aws fails with
+  CERTIFICATE_VERIFY_FAILED. Set your own profile in Mod settings if you don't have `feeds-dyaws`.
 - Usage limits warns with "!" when a CLI is installed but can't report usage. Hide that provider
   behind ⚙ in its panel.
 

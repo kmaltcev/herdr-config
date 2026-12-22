@@ -315,6 +315,16 @@
       "size": {
         "px": 0
       }
+    },
+    {
+      "id": "aws-sso",
+      "type": "block",
+      "content": {
+        "mod": "aws-sso"
+      },
+      "size": {
+        "px": 0
+      }
     }
   ],
   "background": "canvas",

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "AWS SSO mod.json",
+  "description": "What Herdr reads from AWS SSO's mod.json, and the settings it takes.",
+  "type": "object",
+  "properties": {
+    "$schema": { "type": "string", "description": "This file's schema, for editors." },
+    "title": { "type": "string", "description": "The mod's name, as Herdr shows it." },
+    "place": { "enum": ["left", "right", "top", "bottom", "none"], "description": "Where Herdr first docks the mod." },
+    "palette": { "type": "array", "description": "Command palette entries." },
+    "settings": {
+      "type": "object",
+      "title": "AWS SSO",
+      "properties": {
+        "enabled": {
+          "title": "Daily login",
+          "description": "Once a day, the first time you use Herdr after the start time, log in to AWS SSO if the session has expired.",
+          "type": "boolean",
+          "default": true
+        },
+        "profile": {
+          "title": "Profile",
+          "description": "An SSO profile from ~/.aws/config. One login covers every profile with the same sso_start_url.",
+          "type": "string",
+          "default": "feeds-dyaws"
+        },
+        "after": {
+          "title": "Start time",
+          "description": "24-hour HH:MM. Before this, nothing happens; after it, the login waits until the Herdr window is in use.",
+          "type": "string",
+          "default": "10:00"
+        },
+        "days": {
+          "title": "Days",
+          "enum": ["sun-thu", "mon-fri", "every"],
+          "default": "sun-thu",
+          "x-labels": { "sun-thu": "Sunday – Thursday", "mon-fri": "Monday – Friday", "every": "Every day" }
+        }
+      }
+    }
+  }
+}

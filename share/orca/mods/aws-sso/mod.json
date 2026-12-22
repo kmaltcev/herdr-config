@@ -1,0 +1,14 @@
+{
+  "$schema": "./mod.schema.json",
+  "place": "none",
+  "title": "AWS SSO",
+  "palette": [
+    { "title": "AWS SSO login", "command": "aws-sso.login", "words": "aws sso login credentials token" }
+  ],
+  "settings": {
+    "enabled": true,
+    "profile": "feeds-dyaws",
+    "after": "10:00",
+    "days": "sun-thu"
+  }
+}
