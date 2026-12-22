@@ -316,9 +316,12 @@ function workdirOf(space, byTab) {
   return space.folder || "~";
 }
 
+// Friendly names for mod panes whose own title is just the mod's folder name.
+const MOD_LABELS = { issues: "GitHub", jira: "Jira", kubernetes: "Kubernetes" };
+
 function paneLabel(p) {
   const prog = p.program || {};
-  if (!p.terminal) return p.title || p.mod || "mod";
+  if (!p.terminal) return p.name || MOD_LABELS[p.mod] || p.title || p.mod || "mod";
   if (prog.agent) return p.title || prog.name || "terminal";
   if (prog.shell) return prog.name || p.title || "terminal";
   return p.title || prog.name || "terminal";
@@ -1183,7 +1186,7 @@ export default class ChromeTabGroups extends View {
               .flex_1()
               .min_w(0)
               .truncate()
-              .child(p && !(p.mod === "files-open-with" && tab.name) ? paneLabel(p) : tab.name),
+              .child(p && !(!p.terminal && tab.named) && !(p.mod === "files-open-with" && tab.name) ? paneLabel(p) : tab.name),
             this.statusMark(p ? p.status : tab.status),
           ]),
         );

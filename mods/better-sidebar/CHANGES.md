@@ -25,7 +25,7 @@ Modified files:
   and `next-agent` / `prev-agent`, stepping through agents as the list draws them (sub-agents under their parent).
 - `views/find-node.js`: `hasSpacesView`.
 - `views/ui.js`: exports `RADIUS`.
-- `views/footer.js`: adapted to this layout; "N agents · N need you" while agents show in spaces.
+- `views/footer.js`: adapted to this layout; "N agents" while agents show in spaces, or "N need you" (the count in its tooltip) so it fits beside Settings.
 - `views/agents.js`: sets agent order only when the layout has no spaces list; exports its helpers (status mark, icon, labels, durations) for the spaces list;
   a sub-agent kept as a pane shows only nested under its parent (not also
   as its own row), and clicking it focuses its pane instead of peeking.

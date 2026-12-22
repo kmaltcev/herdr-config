@@ -18,7 +18,7 @@ export class Footer {
     const row = (id, icon, label, dim, action) => h_flex().id(id).h(28).px(8).gap(9).items_center().rounded(8)
       .text_color(dim ? t.dim : t.muted).hover((s) => s.bg(t.hover).text_color(t.foreground)).cursor_pointer()
       .on_click(action).child(svg(`mods/workspace-chrome/${icon}.svg`).size(14).flex_none())
-      .when(!collapsed, (el) => el.child(div().child(label)));
+      .when(!collapsed, (el) => el.child(div().min_w(0).truncate().child(label)));
     return v_flex().id("sidebar-footer").size_full().bg(t.chrome).border_t(1).border_color(t.border).px(8).pt(4).pb(8).text_size(13)
       .child(h_flex().items_center()
         .child(row("settings", "settings", "Settings", false, () => run("app.settings")).flex_1().min_w(0)
@@ -35,15 +35,18 @@ export class Footer {
       .child(row("machine", "plus", "Add machine", true, () => run("mod.open", { name: "machine-add" })));
   }
 
-  // "6 agents · 3 need you" while agents show in spaces; the orange part goes to the first.
+  // "6 agents" while agents show in spaces, or "3 need you" (orange, goes to the first) when some do.
   summary(t) {
     const view = readAgents();
     const { count, blocked } = tally(view, allSpaceIds());
     if (!count) return div();
-    return h_flex().flex_none().gap(4).items_center().pr(4).text_size(11.5).text_color(t.dim)
-      .child(`${count} agent${count === 1 ? "" : "s"}`)
-      .when(blocked > 0, (el) => el.child(div().id("needs-you").font_semibold().text_color(t.blocked).cursor_pointer()
-        .tooltip("Go to the first one").on_click(() => this.goToBlocked(view)).child(`· ${blocked} need${blocked === 1 ? "s" : ""} you`)));
+    const agents = `${count} agent${count === 1 ? "" : "s"}`;
+    // The sidebar is too narrow for both beside Settings: the count moves to the tooltip.
+    if (blocked > 0)
+      return div().id("needs-you").flex_none().pr(4).text_size(11.5).font_semibold().text_color(t.blocked).cursor_pointer()
+        .tooltip(`${agents}. Go to the first one that needs you`).on_click(() => this.goToBlocked(view))
+        .child(`${blocked} need${blocked === 1 ? "s" : ""} you`);
+    return div().flex_none().pr(4).text_size(11.5).text_color(t.dim).child(agents);
   }
 
   goToBlocked(view) {

@@ -19,6 +19,9 @@ function folder(cwd) {
   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
 }
 
+// Friendly names for mod panes whose own title is just the mod's folder name.
+const MOD_LABELS = { issues: "GitHub", jira: "Jira", kubernetes: "Kubernetes" };
+
 export default class Pane extends View {
   init() { this.hovered = false; }
 
@@ -44,7 +47,8 @@ export default class Pane extends View {
     const t = theme();
     const p = this.me();
     if (!p) return div();
-    const name = ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
+    const name = !p.terminal ? (p.name || MOD_LABELS[p.mod] || p.title || p.mod || "mod")
+      : ((p.program?.agent || p.program?.shell) && p.program.name) || p.title || p.program?.name || "shell";
     const pic = icon(p.program, 14, t.dim);
     const st = p.status;
     const pane = p.pane;
