@@ -88,6 +88,7 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
   - Everywhere: `cmd-g` VS Code, `cmd-shift-e` Excalidraw, `cmd-shift-n` add project,
     `cmd-alt-,` Mod settings.
   - In this layout:
+    - `cmd-p` Go to… (`orca-picker`)
     - `cmd-n` new worktree
     - `cmd-shift-a` Agents panel
     - `cmd-shift-b` right panel

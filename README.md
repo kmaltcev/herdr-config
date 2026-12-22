@@ -8,7 +8,7 @@ My [Herdr](https://herdr.dev) setup (`~/.config/herdr-app`): the Orca layout wit
 - `mods/sidebar-nav`: GitHub opens as a tab; Mod settings as a popup.
 - `keys.json`: personal key bindings.
 
-Third-party mods keep their original licenses (see `LICENSE-omarchy` and `munza-herdr-mods-*`).
+Third-party mods keep their original licenses (see `munza-herdr-mods-*`).
 
 To use: clone into `~/.config/herdr-app` (back up the existing folder first).
 
