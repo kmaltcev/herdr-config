@@ -1,6 +1,21 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { spaces, panes, run, openOverlay, theme, window, shared, layout, settings, exec, focused, nextCommand } from "herdr";
+import { spaces, panes, agents, run, openOverlay, theme, window, shared, layout, settings, exec, focused, nextCommand } from "herdr";
+
+// An unnamed tab is called by its number ("1"): show what runs in it instead,
+// its agent's topic, else its first pane's title or program. Same as orca-picker.
+function tabLabel(ctx, mine, tabPanes) {
+  if (ctx.named && !/^tb\d+$/.test(ctx.name)) return ctx.name;
+  const agent = mine.find((a) => a.focused) ?? mine[0];
+  // "Fix login - GitHub Copilot": the program's icon already says it.
+  const prog = (agent?.program?.name ?? "").toLowerCase();
+  const title = (agent?.title ?? "").trim().replace(/\s+[-–—|]\s+([^-–—|]+)$/, (m, tail) => (prog && tail.toLowerCase().includes(prog) ? "" : m));
+  if (title) return title;
+  const p = tabPanes.find((p) => p.focused) ?? tabPanes[0];
+  const pp = p?.program ?? {};
+  const label = !p ? "" : !p.terminal ? p.name || p.title || p.mod : pp.shell ? p.name || pp.name : p.name || p.title || pp.name;
+  return label?.trim() || (pp.name ?? "Terminal");
+}
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -25,7 +40,8 @@ async function isWorktree(s) {
 function closeTab(id, cx, ask = false) {
   const tab = id || focused()?.tab, s = spaces().find((x) => x.tabs.some((c) => c.id === tab));
   if (s && s.tabs.length > 1 && ask) {
-    const name = s.tabs.find((c) => c.id === tab)?.name;
+    const c = s.tabs.find((c) => c.id === tab);
+    const name = tabLabel(c, agents().filter((a) => a.tab === tab), panes().filter((p) => p.tab === tab));
     return openOverlay({ mod: "confirm", kind: "dialog", width: 400, height: 170, props: {
       title: `Close tab “${name}”?`,
       detail: "Its terminals end, including any agents running in it.",
@@ -119,7 +135,7 @@ export default class Tabs extends View {
       .on_mouse_down("left", stop).on_click(action).child(label);
     const item = (c, i) => {
       const program = panes().find(p => p.tab === c.id && p.program?.agent)?.program ?? panes().find(p => p.tab === c.id)?.program;
-      const name = /^tb\d+$/.test(c.name) ? program?.name ?? "Terminal" : c.name;
+      const name = tabLabel(c, agents().filter(a => a.tab === c.id), panes().filter(p => p.tab === c.id));
       const termId = (panes().find(p => p.tab === c.id && p.program?.agent) ?? panes().find(p => p.tab === c.id))?.terminal;
       return h_flex().id(`tab-${c.id}`).h(29).px(10).gap(7).rounded(7).items_center().flex_none().text_size(12.8)
         .border(1).border_color(c.active ? t.border : t.chrome).bg(c.active ? t.raised : t.chrome).text_color(c.active ? t.foreground : t.muted)

@@ -7,7 +7,7 @@ HOME_DIR="${HERDR_APP_HOME:-$HOME/.config/herdr-app}"
 
 MODS="better-changes better-config better-sidebar chrome-tab-groups desktop-notifications excalidraw
 file-icons files-open-with hibernate issues jira kubernetes live-ports my-menu my-new-menu my-pane
-my-status my-tabs my-worktree new-project new-worktree open-ide open-vscode orca-chrome
+my-status my-tabs my-worktree new-project new-worktree open-ide open-vscode orca-chrome orca-picker
 project-settings resources sidebar-nav t3-actions usage-limits"
 
 rm -rf mods layouts

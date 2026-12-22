@@ -15,7 +15,7 @@ The window has a 1px `border` outline. There's no divider line between the sideb
 the background is `canvas` and the theme is `paper` (light) or `graphite` (dark).
 
 - **Sidebar** (`background: chrome`): 201px by default, 44–480px.
-  - `brand` (42px, `orca-chrome`, `window_drag`): the Herdr mark and name, search (opens `picker`),
+  - `brand` (42px, `orca-chrome`, `window_drag`): the Herdr mark and name, search (opens `orca-picker`),
     and a collapse button. The header has a 1px line under it, level with the tab bar's.
   - `sidebar-nav` (136px): **GitHub** and **Jira** open as tabs in the focused space (reusing an
     open one). **Kubernetes** and **Mod settings** (munza's `better-config`) open as popups.
@@ -31,8 +31,8 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
     toggle, and Add machine.
 - **Icon rail**: the header's collapse button shrinks the sidebar to 44px. The rail shows each
   space's mark and group tiles. The traffic lights overflow it, and the tab bar pads past them.
-- **Tab bar** (42px, `window_drag`): a sidebar toggle, then `my-tabs` pills (each tab shows its
-  terminal id, like `Copilot t1`). On the right: **+**, **Files**, **Changes**, **Excalidraw**,
+- **Tab bar** (42px, `window_drag`): a sidebar toggle, then `my-tabs` pills (an unnamed tab shows its
+  agent's topic, else its pane's title or program, then its terminal id: `Fix login t1`). On the right: **+**, **Files**, **Changes**, **Excalidraw**,
   `t3-actions` (108px, the run / "Add action" button) and the right-panel toggle (36px).
 - **Main** (padding 8, gap 8): the active tab's panes as cards with a 1px `border` (`accent` when
   focused) and a 30px `my-pane` header.
@@ -97,11 +97,13 @@ the background is `canvas` and the theme is `paper` (light) or `graphite` (dark)
 
 ## Built from
 
-`layouts/orca.json` and 29 mods in `mods/`. Shipped Herdr mods it uses as-is: `files`, `changes`,
-`pane`, `confirm`, `picker`, `machine-add`, `worktree`, `workspace-chrome` (its icons).
+`layouts/orca.json` and 30 mods in `mods/`. Shipped Herdr mods it uses as-is: `files`, `changes`,
+`pane`, `confirm`, `machine-add`, `worktree`, `workspace-chrome` (its icons).
 
 - `orca-chrome`: a modified copy of Herdr's `workspace-chrome` (brand header, collapse button,
   `syncResizable`, the edge strip).
+- `orca-picker`: a copy of Herdr's `picker` (Go to…) that names unnamed tabs by their agent's
+  topic (without the " - GitHub Copilot" suffix), else the first pane's title or program.
 - `chrome-tab-groups`: masahosono's Chrome Tab Groups, modified. It adds icons, tab trees with
   agent topics, worktree nesting and the rail. `props.view`: list (default), `space-menu`,
   `group-menu`.
