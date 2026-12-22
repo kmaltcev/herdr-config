@@ -188,7 +188,8 @@ export const sidebarMethods = {
     const staged = this.files.filter((f) => f.staged);
     const committed = this.committed?.total ? this.committed : null;
     if (!conflicts.length && !unstaged.length && !staged.length && !committed)
-      list.child(Message(this.loading || !this.root ? "Loading changes…" : "No changes"));
+      // Background polls keep the last answer; only a first read shows loading.
+      list.child(Message(!this.root ? "Loading changes…" : "No changes"));
     this.groupsDrawn = 0;
     this.addGroup(list, "conflict", "Conflicts", conflicts);
     this.addGroup(list, "staged", "Staged", staged);
