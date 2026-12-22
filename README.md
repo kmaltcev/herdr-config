@@ -11,3 +11,7 @@ My [Herdr](https://herdr.dev) setup (`~/.config/herdr-app`): the Orca layout wit
 Third-party mods keep their original licenses (see `LICENSE-omarchy` and `munza-herdr-mods-*`).
 
 To use: clone into `~/.config/herdr-app` (back up the existing folder first).
+
+To share the Orca layout with co-workers, use [`share/orca`](share/orca): ask a Herdr agent to
+"add this layout: https://github.com/kmaltcev/herdr-config/tree/main/share/orca". Run
+`share/orca/sync.sh` before committing layout or mod changes, to keep it current.

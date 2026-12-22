@@ -1,0 +1,5 @@
+{
+  "place": "none",
+  "title": "Kubernetes",
+  "overlay": { "kind": "dialog", "width": 340, "height": 292 }
+}
