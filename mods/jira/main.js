@@ -2,7 +2,8 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input } from "gpui-base";
 import { theme, exec, settings } from "herdr";
 
-// Jira work items through the `twg` CLI (logged in with `twg auth login`). Read-only: clicking opens Jira in the browser.
+// Jira work items through the `twg` CLI (logged in with `twg auth login`). Read-only: clicking opens Jira in the browser;
+// each row's link button copies the ticket's URL.
 const SYNC = 120000;
 const LIMIT = 100;
 const FALLBACK_SITE = "https://dynamicyield.atlassian.net";
@@ -125,11 +126,13 @@ export default class Jira extends View {
           .child(on ? `${label} ${this.sorts[pane].dir === "ASC" ? "▲" : "▼"}` : label);
       };
       return r.h(40).bg(t.chrome).child(cell(110, head("key", "KEY"))).child(div().flex_1().child(head("summary", "SUMMARY / CONTEXT")))
-        .child(cell(110, head("priority", "PRIORITY"))).child(cell(150, head("status", "STATUS"))).child(cell(130, head("updated", "UPDATED")));
+        .child(cell(110, head("priority", "PRIORITY"))).child(cell(150, head("status", "STATUS"))).child(cell(130, head("updated", "UPDATED"))).child(cell(28, div()));
     }
     const color = COLORS[i.status?.statusCategory?.key] ?? COLORS.new;
+    const url = i.url ?? `${this.site}/browse/${i.key}`;
+    const copied = this.copied === i.key;
     return r.id(`jira-${pane}-${i.key}`).min_h(60).py(8).bg(t.background).cursor_pointer().hover((s) => s.bg(t.hover))
-      .on_click(() => this.open(i.url ?? `${this.site}/browse/${i.key}`))
+      .on_click(() => this.open(url))
       .child(cell(110, div().h(26).px(8).flex().items_center().rounded(6).border_1().border_color(t.border).bg(t.raised).text_size(12).child(i.key)))
       .child(v_flex().flex_1().min_w(0).gap(3)
         .child(div().text_size(14).truncate().child(i.summary))
@@ -140,7 +143,20 @@ export default class Jira extends View {
       .child(cell(110, div().text_size(12).text_color(t.muted).child(i.priority?.name ?? "–")))
       .child(cell(150, div().h(26).px(8).flex().items_center().rounded(13).border_1().border_color(color + "99").bg(color + "1a")
         .text_size(12).text_color(color).truncate().child(i.status?.name ?? "")))
-      .child(cell(130, div().text_size(12).text_color(t.muted).child(updated(i.updated))));
+      .child(cell(130, div().text_size(12).text_color(t.muted).child(updated(i.updated))))
+      .child(cell(28, div().id(`jira-copy-${pane}-${i.key}`).size(28).flex().items_center().justify_center().rounded(6).cursor_pointer()
+        .text_color(copied ? t.done : t.muted).hover((s) => s.bg(t.raised).text_color(copied ? t.done : t.foreground))
+        .tooltip(copied ? "Copied" : "Copy link")
+        .on_click((_e, cx) => { cx.stop_propagation(); this.copy(i.key, url, cx); })
+        .child(svg(`mods/jira/${copied ? "check" : "link"}.svg`).size(14))));
+  }
+
+  // Copies a ticket's link; its button shows a check for a moment.
+  copy(key, url, cx) {
+    cx.write_to_clipboard(url);
+    this.copied = key;
+    cx.notify();
+    cx.timer.after(1500, (cx) => { if (this.copied === key) { this.copied = null; cx.notify(); } });
   }
 
   pane(pane, title, t, h) {
