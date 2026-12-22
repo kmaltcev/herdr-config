@@ -79,6 +79,9 @@ const SWATCH_ROW = 34;
 const MENU_ROW = 28;
 const MENU_SEP = 9;
 const MENU_PAD = 6;
+const ICON_CELL = 26;
+const SPACE_ICONS = ["🚀", "⚙️", "🧪", "🐛", "📦", "🔥", "🌐", "📊", "🔒", "☁️", "🗄️", "🧠", "📝", "🛠️", "⭐", "🧹"];
+const ICONS_PER_ROW = 8;
 
 // ---------------------------------------------------------------- small helpers
 
@@ -886,7 +889,8 @@ export default class ChromeTabGroups extends View {
     const others = data.list.filter((f) => f.id !== entryGroupId).length;
     let rows = 1 + others + (entryGroupId ? 1 : 0) + 1 + 1;
     if (g.isRepo) rows += 2 + (g.linked ? 1 : 0);
-    const height = MENU_PAD * 2 + rows * MENU_ROW + 2 * MENU_SEP + 2;
+    const iconRows = Math.ceil(SPACE_ICONS.length / ICONS_PER_ROW) + 1;
+    const height = MENU_PAD * 2 + rows * MENU_ROW + 3 * MENU_SEP + 3 + iconRows * ICON_CELL;
     openOverlay({
       mod: MOD,
       kind: "popup",
@@ -1675,6 +1679,20 @@ export default class ChromeTabGroups extends View {
         run("space.rename", { id: p.space });
       }),
     );
+    const t = theme();
+    const bare = (p.name || "").slice(leadingEmoji(p.name)?.length || 0).trimStart();
+    const setIcon = (icon) => () => {
+      this.closeSelf();
+      run("space.rename", { id: p.space, name: icon ? icon + " " + bare : bare });
+    };
+    const cell = (id, label, action, tip) =>
+      div().id(id).size(ICON_CELL).flex_none().flex().items_center().justify_center().rounded(6).cursor_pointer().text_size(14)
+        .text_color(t.muted).hover((s) => s.bg(t.hover)).tooltip(tip).on_click(action).child(label);
+    items.push(this.menuSep());
+    for (let i = 0; i < SPACE_ICONS.length; i += ICONS_PER_ROW) {
+      items.push(h_flex().h(ICON_CELL).flex_none().children(SPACE_ICONS.slice(i, i + ICONS_PER_ROW).map((e, j) => cell("ic-" + (i + j), e, setIcon(e), "Set icon"))));
+    }
+    items.push(h_flex().h(ICON_CELL).flex_none().child(cell("ic-none", "∅", setIcon(""), "Remove icon")));
     const worktree = (action) => () => {
       this.closeSelf();
       const size = action === "open" ? { width: 560, height: 480 } : { width: 440, height: 260 };
