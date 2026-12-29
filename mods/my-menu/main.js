@@ -7,6 +7,15 @@ import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
 import { home, focused as focusedNow, run, props, closeOverlay, openOverlay, theme, keys, terminals, spaces, panes, exec, shared, setShared } from "herdr";
 
+// Which top bar is shown: it carries out closing tabs and panes.
+const closer = () => (shared("layout") === "mission" ? "mission" : "my-tabs");
+
+// Spaces with the same name are numbered in sidebar order.
+function spaceLabel(s) {
+  const same = spaces().filter((x) => x.name === s.name);
+  return same.length > 1 ? `${s.name} (${same.findIndex((x) => x.id === s.id) + 1})` : s.name;
+}
+
 // Where a space is now: its first terminal's live folder, else where it was made.
 function place(s) {
   const tabs = new Set((s.tabs ?? []).map((c) => c.id));
@@ -50,15 +59,20 @@ function items(p, git) {
             ]
           : []),
         ...(parent ? [[`Send back to ${parent.name || parent.address}`, "terminal.park", { terminal: term.address }]] : []),
-        ["Close pane", `my-tabs.close-pane:${tg.pane}`, {}],
+        ["Close pane", `${closer()}.close-pane:${tg.pane}`, {}],
       ];
     }
     case "tab":
       return [
         ["Rename", "tab.rename", { id: tg.id }],
         ["New tab", "tab.new", { space: tg.space }],
-        // my-tabs checks it: the last tab of a worktree space removes the worktree instead.
-        ["Close", `my-tabs.close-tab:${tg.id}`, {}],
+        // The Mission layout's top bar moves it (dragging it in the sidebar does the same). Only to spaces of its machine.
+        ...(shared("layout") === "mission"
+          ? spaces().filter((s) => s.id !== tg.space && s.machine === spaces().find((x) => x.id === tg.space)?.machine)
+              .map((s) => [`Move to ${spaceLabel(s)}`, `mission.move-tab:${tg.id}:${s.id}`, {}])
+          : []),
+        // The top bar checks it: the last tab of a worktree space removes the worktree instead.
+        ["Close", `${closer()}.close-tab:${tg.id}`, {}],
       ];
     case "space":
       return [
@@ -92,7 +106,7 @@ const closes = (it) => it[0].startsWith("Close");
 function menuIcon(it) {
   const command = it[1];
   if (command === "hibernate") return `mods/hibernate/${it[2].action === "wake" ? "sun" : "moon"}.svg`;
-  const name = closes(it) ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "move-folder" ? "folder" : command === "note" ? "file-text" : command === "app.help" ? "terminal" : command === "app.theme" || command === "project-settings" ? "settings" : command === "pane.split" ? "panel-right" : command === "pane.zoom" ? "square" : "terminal";
+  const name = closes(it) ? "x" : command.endsWith(".rename") ? "square-pen" : command.endsWith(".new") ? "plus" : command === "worktree" ? "git-branch" : command === "move-folder" ? "folder" : command === "note" ? "file-text" : command === "app.help" ? "terminal" : command === "app.theme" || command === "project-settings" ? "settings" : command === "pane.split" ? "panel-right" : command === "pane.zoom" ? "square" : command.startsWith("mission.move-tab") ? "folder" : "terminal";
   return `mods/workspace-chrome/${name}.svg`;
 }
 

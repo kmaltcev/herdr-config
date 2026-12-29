@@ -1,5 +1,11 @@
 {
   "global": {
+    "ctrl-cmd-m": "mod.open:spotify-mini",
+    "ctrl-cmd-p": "spotify-mini.toggle",
+    "ctrl-cmd-left": "spotify-mini.previous",
+    "ctrl-cmd-right": "spotify-mini.next",
+    "ctrl-cmd-up": "spotify-mini.louder",
+    "ctrl-cmd-down": "spotify-mini.quieter",
     "cmd-g": "mod.open:open-vscode",
     "cmd-shift-e": "mod.open:excalidraw",
     "cmd-shift-n": "mod.open:new-project",
@@ -17,7 +23,7 @@
     "cmd-alt-[": "space.prev",
     "cmd-]": "agent.next",
     "cmd-[": "agent.prev",
-    "cmd-shift-l": "layout.switch",
+    "cmd-alt-l": "layout.switch",
     "cmd-n": "space.new",
     "cmd-p": "mod.open:picker",
     "cmd-shift-p": "app.palette",
@@ -92,5 +98,18 @@
     "cmd-w": "my-tabs.close-tab",
     "cmd-shift-w": "my-tabs.close-pane",
     "cmd-n": "mod.open:new-worktree"
+  },
+  "layout:mission": {
+    "cmd-p": "mod.open:orca-picker",
+    "cmd-shift-a": "layout.toggle:agents",
+    "cmd-shift-b": "better-sidebar.toggle-panel",
+    "cmd-w": "mission.close-tab",
+    "cmd-shift-w": "mission.close-pane",
+    "cmd-n": "mod.open:new-worktree",
+    "cmd-shift-m": "mission.board",
+    "cmd-shift-j": "mission.jira",
+    "cmd-shift-k": "mission.k8s",
+    "cmd-shift-g": "mission.graph",
+    "cmd-shift-r": "mission.review"
   }
 }
