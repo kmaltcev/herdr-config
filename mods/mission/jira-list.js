@@ -6,6 +6,7 @@ import { checking, theme, exec, settings } from "herdr";
 import { JIRA, rev } from "./store.js";
 import { JIRA_COLOR, openUrl, pill, prChip, spinner, tint } from "./ui.js";
 import { goAgent, openTicket } from "./open.js";
+import { twgJson } from "./data.js";
 import { agentsOn, prOf } from "./jira.js";
 
 const SYNC = 120000;
@@ -53,6 +54,12 @@ const PANES = [
   ["stories", "Stories", "issuetype != Epic"],
 ];
 
+// Epics are rarely put in a sprint themselves: these are the parents of the sprint's tickets.
+async function parentKeys(jql) {
+  const data = await twgJson(["jira", "workitem", "query", "--jql", jql, "--fields", "parent", "-n", String(LIMIT)]);
+  return [...new Set((data?.issues ?? []).map((i) => i.parent?.key).filter(Boolean))];
+}
+
 export class Jira {
   init(_props, cx) {
     const kept = JSON.parse(localStorage.getItem("jira") ?? "{}");
@@ -90,10 +97,13 @@ export class Jira {
     const loading = (this.loading[pane] = { jql, at: Date.now() });
     this.errors[pane] = null;
     cx.notify();
+    const sprint = pane === "epics" && !this.query && this.view === "sprint" ? VIEWS.find((v) => v[0] === "sprint")[2] : null;
     cx.spawn(async (cx) => {
       try {
+        const parents = sprint ? await parentKeys(sprint) : [];
+        const asked = parents.length ? jql.replace(sprint, `((${sprint}) OR key in (${parents.join(", ")}))`) : jql;
         const r = await exec("twg", ["jira", "workitem", "query", "--mode", "agent", "-o", "json", "--output-summary", "none",
-          "--jql", jql, "--fields", FIELDS, "-n", String(LIMIT)], { timeout: 60000 });
+          "--jql", asked, "--fields", FIELDS, "-n", String(LIMIT)], { timeout: 60000 });
         if (r.code !== 0) throw new Error((r.stderr || r.stdout).trim().slice(0, 400) || "twg failed (is it logged in? run: twg auth login)");
         const issues = JSON.parse(r.stdout)?.data?.issues ?? [];
         const origin = issues.find((i) => i.url)?.url?.match(/^https?:\/\/[^/]+/)?.[0];
