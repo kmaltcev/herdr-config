@@ -1,6 +1,7 @@
 // aws-sso: once a day, the first time you use Herdr after the start time (10:00 by default,
-// Sunday to Thursday), log in to AWS SSO if the profile's session has expired. The browser
-// opens for approval; a toast says how it went. Docked in a 0px block; nothing to draw.
+// Sunday to Thursday), start a fresh AWS SSO login, whether or not the old one still works: one
+// login covers every profile with the same start URL. The browser opens for approval; a toast says
+// how it went. Docked in a 0px block; nothing to draw.
 // `aws-sso.login` (palette: "AWS SSO login") runs it now, whatever the day or time.
 
 import { View, div } from "gpui-kit";
@@ -31,7 +32,7 @@ export default class AwsSso extends View {
   init(_props, cx) {
     if (checking()) return;
     this.settings = DEFAULTS;
-    this.last = null; // the day it last ran (checked or logged in), YYYY-MM-DD
+    this.last = null; // the day it last ran, YYYY-MM-DD
     this.busy = false;
     this.shell = "/bin/zsh";
     cx.spawn(async (cx) => {
@@ -74,7 +75,7 @@ export default class AwsSso extends View {
     } catch (e) { console.warn(`aws-sso: could not save state: ${e.message}`); }
   }
 
-  // manual: from the palette; says so when the session is still valid.
+  // Marked done before an automatic login, so one left unapproved doesn't reopen the browser all day.
   run(cx, manual) {
     if (this.busy) return;
     this.busy = true;
@@ -82,15 +83,12 @@ export default class AwsSso extends View {
     cx.spawn(async () => {
       try {
         if (!manual) await this.remember();
-        const who = await aws(this.shell, "sts get-caller-identity", profile, 60000);
-        if (who?.code === 0) {
-          if (manual) notify({ title: "AWS SSO", body: `Already logged in (${profile}).`, level: "success", timeout: 4000 });
-          return;
-        }
-        notify({ title: "AWS SSO", body: `Session expired: approve the login in your browser (${profile}).`, level: "info", timeout: 8000 });
+        notify({ title: "AWS SSO", body: `Approve the login in your browser (${profile}).`, level: "info", timeout: 8000 });
         const r = await aws(this.shell, "sso login", profile, 600000);
-        if (r.code === 0) notify({ title: "AWS SSO", body: `Logged in (${profile}).`, level: "success", timeout: 5000 });
-        else notify({
+        if (r.code === 0) {
+          if (manual) await this.remember();
+          notify({ title: "AWS SSO", body: `Logged in (${profile}).`, level: "success", timeout: 5000 });
+        } else notify({
           title: "AWS SSO login failed",
           body: `${lastLine(r.stderr || r.stdout) || `exit ${r.code}`}. Click to retry in a tab.`,
           level: "error",
