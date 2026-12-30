@@ -88,7 +88,8 @@ export class Side extends ChromeTabGroups {
       .child(h_flex().flex_none().gap(6).text_size(11)
         .when(Boolean(branch) && !(main && g.ahead) && !space.name.includes(branch), (el) => el.child(div().max_w(96).truncate().text_color(t.dim).child(branch)))
         .when(Boolean(g.ahead), (el) => el.child(div().text_color(t.ansi2).child(`↑${g.ahead}`)))
-        .when(Boolean(g.behind), (el) => el.child(div().text_color(t.ansi1).child(`↓${g.behind}`))));
+        .when(Boolean(g.behind), (el) => el.child(div().text_color(t.ansi1).child(`↓${g.behind}`))))
+      .child(this.iconButton(`spfold-${space.id}`, shut ? "chevron-right" : "chevron-down", shut ? "Expand space" : "Collapse space", () => this.toggleShut(space.id), t.dim, 18));
   }
 
   tabRows(space, ctx, byTab) {
@@ -112,8 +113,9 @@ export class Side extends ChromeTabGroups {
         })
         .on_click((_e, cx) => {
           if (this.drag) return;
-          if (space.active && tab.active && !only) this.toggleShut(key);
-          else this.selectPane(space, tab, null);
+          // A heading only folds; its rows are what goes to the tab.
+          if (only) this.selectPane(space, tab, null);
+          else this.toggleShut(key);
           cx.notify();
         })
         .child(only ? (!icon ? svg(VIEW_ICONS[tab.name] ?? ICON("terminal")).size(12).flex_none().text_color(t.dim) : only.program.tint ? svg(icon).size(12).flex_none().text_color(t.dim) : image(icon).size(12).flex_none()) : svg(ICON(folded ? "chevron-right" : "chevron-down")).size(12).flex_none().text_color(t.dim))

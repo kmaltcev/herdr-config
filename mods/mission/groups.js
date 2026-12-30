@@ -595,10 +595,12 @@ export class ChromeTabGroups extends View {
       setShared(KEY_ICONS, icons);
     }
 
-    // 2. Forget closed tab trees of spaces that are gone.
+    // 2. Forget what was folded in spaces and tabs ("t:<id>") that are gone.
     let pruned = false;
+    const tabIds = new Set(all.flatMap((s) => s.tabs.map((tab) => tab.id)));
     for (const id of [...this.shut]) {
-      if (isGone(id)) {
+      const tab = id.startsWith("t:") ? id.slice(2) : null;
+      if (tab ? !tabIds.has(tab) && isGone(tab) : isGone(id)) {
         this.shut.delete(id);
         pruned = true;
       }
