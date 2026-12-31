@@ -14,7 +14,7 @@
       "properties": {
         "enabled": {
           "title": "Daily login",
-          "description": "Once a day, the first time you use Herdr after the start time, log in to AWS SSO if the session has expired.",
+          "description": "Once a day, the first time you use Herdr after the start time, start a fresh AWS SSO login.",
           "type": "boolean",
           "default": true
         },
@@ -35,6 +35,12 @@
           "enum": ["sun-thu", "mon-fri", "every"],
           "default": "sun-thu",
           "x-labels": { "sun-thu": "Sunday – Thursday", "mon-fri": "Monday – Friday", "every": "Every day" }
+        },
+        "vpn": {
+          "title": "Wait for the VPN",
+          "description": "Hold the daily login until a VPN tunnel is up. It always waits for AWS to be reachable.",
+          "type": "boolean",
+          "default": true
         }
       }
     }
